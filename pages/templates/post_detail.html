@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card post-card mx-auto" style="max-width: 700px;">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="card-title mb-0" style="color: var(--accent-violet);">{{ post.title }}</h2>
+            <small class="text-muted">{{ post.created_at|date:"M d, Y" }}</small>
+        </div>
+
+        <div class="card-body">
+            <p id="post-content">{{ post.body }}</p>
+            <button id="toggle-btn" class="btn btn-sm btn-light mt-2">Read More</button>
+        </div>
+
+        <div class="card-footer" style="background-color: rgba(138, 43, 226, 0.1);">
+            <h5 class="mb-2">Comments ({{ post.comments.count }})</h5>
+            <ul class="list-group list-group-flush">
+                {% for comment in post.comments.all %}
+                    <li class="list-group-item" style="background-color: rgba(138, 43, 226, 0.05);">
+                        <strong>{{ comment.author }}:</strong> {{ comment.text }} |
+                        <small class="text-muted">{{ comment.created_at|timesince }} ago</small>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item" style="background-color: rgba(138, 43, 226, 0.05);">
+                        No comments yet.
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+const postContent = document.getElementById('post-content');
+const toggleBtn = document.getElementById('toggle-btn');
+
+let fullText = postContent.innerText;
+let truncated = fullText.split(' ').slice(0, 30).join(' ') + '...';
+let isTruncated = false;
+
+// Start truncated
+postContent.innerText = truncated;
+toggleBtn.innerText = 'Read More';
+
+toggleBtn.addEventListener('click', () => {
+    if(isTruncated){
+        postContent.innerText = truncated;
+        toggleBtn.innerText = 'Read More';
+    } else {
+        postContent.innerText = fullText;
+        toggleBtn.innerText = 'Show Less';
+    }
+    isTruncated = !isTruncated;
+});
+</script>
+{% endblock %}
+
